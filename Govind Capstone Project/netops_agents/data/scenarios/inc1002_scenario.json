@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "scenario_id": "inc1002",
+    "notes_for_humans_only": "Router subinterface R1 Gi0/0.20 is shut down. Trunk is healthy. Expected fix: no shutdown on that subinterface. Tools never return this _meta block."
+  },
+  "devices": {
+    "SW1": {
+      "type": "switch",
+      "model": "Cisco Catalyst 9300-24T",
+      "role": "access/distribution switch",
+      "mgmt_ip": "192.168.99.2",
+      "reachable": true,
+      "vlans": {
+        "1": {"name": "default"},
+        "10": {"name": "EMPLOYEES"},
+        "20": {"name": "APP_SERVERS"}
+      },
+      "interfaces": {
+        "Gi1/0/1": {"mode": "access", "access_vlan": 10, "shutdown": false, "description": "PC1"},
+        "Gi1/0/2": {"mode": "access", "access_vlan": 10, "shutdown": false, "description": "PC2"},
+        "Gi1/0/11": {"mode": "access", "access_vlan": 20, "shutdown": false, "description": "APP1"},
+        "Gi1/0/12": {"mode": "access", "access_vlan": 20, "shutdown": false, "description": "APP2"},
+        "Gi1/0/24": {"mode": "trunk", "allowed_vlans": [10, 20], "native_vlan": 1, "shutdown": false, "description": "Uplink to R1 Gi0/0"}
+      }
+    },
+    "R1": {
+      "type": "router",
+      "model": "Cisco ISR 4331",
+      "role": "inter-VLAN router (router-on-a-stick)",
+      "mgmt_ip": "192.168.99.1",
+      "reachable": true,
+      "interfaces": {
+        "Gi0/0": {"shutdown": false, "description": "Trunk to SW1 Gi1/0/24"},
+        "Gi0/0.10": {"parent": "Gi0/0", "encapsulation_vlan": 10, "ip": "10.10.10.1/24", "shutdown": false, "description": "Gateway EMPLOYEES"},
+        "Gi0/0.20": {"parent": "Gi0/0", "encapsulation_vlan": 20, "ip": "10.20.20.1/24", "shutdown": true, "description": "Gateway APP_SERVERS"}
+      }
+    }
+  },
+  "links": [
+    {"a": {"device": "SW1", "interface": "Gi1/0/24"}, "b": {"device": "R1", "interface": "Gi0/0"}}
+  ],
+  "endpoints": {
+    "PC1": {"ip": "10.10.10.11/24", "gateway": "10.10.10.1", "vlan": 10, "switch": "SW1", "port": "Gi1/0/1"},
+    "PC2": {"ip": "10.10.10.12/24", "gateway": "10.10.10.1", "vlan": 10, "switch": "SW1", "port": "Gi1/0/2"},
+    "APP1": {"ip": "10.20.20.21/24", "gateway": "10.20.20.1", "vlan": 20, "switch": "SW1", "port": "Gi1/0/11"},
+    "APP2": {"ip": "10.20.20.22/24", "gateway": "10.20.20.1", "vlan": 20, "switch": "SW1", "port": "Gi1/0/12"}
+  },
+  "applied_changes": []
+}
